@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,float,caption,xcolor,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\graphicspath{{../results/figures/}}
+\definecolor{teal}{RGB}{35,55,59}
+\titleformat{\section}{\large\bfseries\color{teal}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{\thesubsection}{0.5em}{}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=3pt}
+\renewcommand{\vec}[1]{\mathbf{#1}}
+
+\title{\bfseries Wald vs.\ Rao vs.\ GLRT for Adaptive Detection with Limited Training Data\\[4pt]
+\large Workload A report: simulator validation and CFAR}
+\author{SDET Team}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent All performance results in this project are Monte Carlo (MC) estimates, and the differences between the
+AMF (Wald), Kelly (GLRT) and Rao detectors are often only 1--2 dB. This report checks that the shared
+simulator is free of bias before it is used for comparisons. We derive exact finite-$K$ expressions for
+the false-alarm and detection probabilities of all three detectors using Kelly's loss factor, and test the
+simulator against them and against the classical matched-filter and Reed--Mallett--Brennan (RMB) results.
+Five checks pass within MC sampling error. The unloaded detectors are shown to be CFAR across interference
+layouts whose covariance condition numbers span $1$ to $2\times10^6$, while a diagonally loaded detector is
+not. We provide a reference table of thresholds $\eta(K)$ at $P_{FA}=10^{-3}$.
+\end{abstract}
+
+\tableofcontents
+
+%=====================================================================
+\section{Objective}
+The project compares three adaptive detectors when the interference covariance must be estimated from a
+limited number $K$ of training snapshots. Every later result (finite-$K$ divergence, diagonal loading,
+robustness) relies on one shared simulator. A small error in it, such as a missing $1/\sqrt2$ in the
+complex noise or a mismatched $1/K$ in the sample covariance, would shift curves by decibels and could be
+mistaken for a detector effect. Increasing the number of trials does not reveal such errors: it reduces
+variance, not bias. The only reliable test is comparison with exact answers.
+
+The tasks of this workload were:
+\begin{enumerate}
+\item check the known-$\vec R$ matched filter against $P_{FA}=e^{-\eta}$ and the Marcum-$Q$ detection probability;
+\item check the empirical Kelly $P_{FA}$ against $(1-\eta)^{K-N+1}$;
+\item demonstrate CFAR: thresholds unchanged across at least three jammer layouts;
+\item check the SINR loss vs $K$ against the RMB mean $(K-N+2)/(K+1)$, including the 3 dB point at $K=29$;
+\item deliver a reference threshold table $\eta(K)$ for each test.
+\end{enumerate}
+In addition, we derived exact $P_{FA}$ and $P_D$ for the AMF and Rao tests and used them as further checks.
+
+%=====================================================================
+\section{System model}
+\subsection{Hypotheses}
+A uniform linear array of $N$ sensors with half-wavelength spacing observes one snapshot $\vec x\in\mathbb C^N$
+from the cell under test (CUT):
+\[
+H_0:\ \vec x=\vec n,\qquad H_1:\ \vec x=\alpha\vec p+\vec n,\qquad \vec n\sim\mathcal{CN}(\vec 0,\vec R),
+\]
+where $\vec p=\vec a(\theta_t)$ is the known steering vector, $\vec a(\theta)=[e^{j\pi n\sin\theta}]_{n=0}^{N-1}$,
+and $\alpha\in\mathbb C$ and $\vec R$ are unknown. $K$ training snapshots $\vec x_1,\dots,\vec x_K\sim\mathcal{CN}(\vec 0,\vec R)$,
+independent of $\vec x$ and free of target, are available. We use the unnormalised sample covariance
+$\vec S=\sum_{k=1}^K\vec x_k\vec x_k^H=\vec X\vec X^H$.
+
+\subsection{Interference model and scenario}
+The interference is white thermal noise plus $J$ point jammers (Model A of the mid-evaluation):
+\[
+\vec R=\sigma^2\vec I+\sum_{j=1}^{J}\sigma^2\,\text{JNR}_j\,\vec a(\theta_j)\vec a(\theta_j)^H .
+\]
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Array & $N=16$, $d=\lambda/2$, $\sigma^2=1$\\
+Target direction & $\theta_t=0^\circ$\\
+Jammers & $J=3$ at $-40^\circ, 10^\circ, 20^\circ$, JNR $=35$ dB each\\
+Eigenvalues of $\vec R$ & $6.2,\ 5.0,\ 4.0\times10^4$ (jammers); $13\times 1$ (noise)\\
+False-alarm probability & $P_{FA}=10^{-3}$\\
+SNR & $|\alpha|^2\,\vec p^H\vec R^{-1}\vec p$ (output SINR of the clairvoyant filter); $\vec p^H\vec R^{-1}\vec p=15.2$\\
+\bottomrule
+\end{tabular}
+\caption{Shared scenario.}
+\end{table}
+
+\subsection{Detectors}
+All three detectors are functions of two scalars,
+\[
+t_A=\frac{|\vec p^H\vec S^{-1}\vec x|^2}{\vec p^H\vec S^{-1}\vec p},\qquad \beta=\vec x^H\vec S^{-1}\vec x,
+\]
+\[
+T_{\rm AMF}=t_A,\qquad T_{\rm Kelly}=\frac{t_A}{1+\beta},\qquad T_{\rm Rao}=\frac{t_A}{(1+\beta)(1+\beta-t_A)} .
+\]
+The AMF is the Wald test with $\vec R$ estimated from training data only; Kelly's detector is the GLRT; the
+Rao test estimates $\vec R$ under $H_0$ from training data and the CUT, and the expression above follows
+from the Sherman--Morrison identity. With known $\vec R$ the matched filter (MF) is
+$T_{\rm MF}=|\vec p^H\vec R^{-1}\vec x|^2/\vec p^H\vec R^{-1}\vec p$.
+
+%=====================================================================
+\section{Simulation harness}
+The team shares five functions (MATLAB signatures; the Python version in \texttt{code/python/harness.py}
+is identical in behaviour):
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{p = steer(N, theta)} & steering vector $\vec a(\theta)$\\
+\texttt{R = make\_cov(N, sigma2, theta\_j, jnr\_dB)} & Model A covariance\\
+\texttt{[x, X] = gen\_data(R, K, M, alpha, p)} & $M$ vectorised trials: $\vec x=\alpha\vec p+\vec L\vec w$, $\vec X=\vec L\vec W$\\
+\texttt{T = detect(x, S, p)} & $M\times3$ matrix $[T_{\rm AMF},T_{\rm Kelly},T_{\rm Rao}]$\\
+\texttt{eta = calib(R, N, K, Pfa, Strans)} & MC threshold: $(1-P_{FA})$-quantile of $H_0$ statistics\\
+\bottomrule
+\end{tabular}
+\caption{Shared functions.}
+\end{table}
+Here $\vec L$ is the lower Cholesky factor of $\vec R$ and $\vec w\sim\mathcal{CN}(\vec 0,\vec I)$ is generated
+as $(\texttt{randn}+j\,\texttt{randn})/\sqrt2$. One linear solve $\vec S^{-1}[\vec p,\ \vec x]$ gives all three
+statistics, so the three detectors are always compared on the same random draws. Loading or shrinkage is
+passed as a transform \texttt{Strans} of $\vec S$.
+
+\textbf{Scale convention.} The AMF is invariant to the scale of $\vec S$; Kelly and Rao are not, because the
+``1'' in $1+\beta$ weights the single CUT snapshot against the $K$ training snapshots. Any transformed matrix
+must therefore be passed on the sum scale, e.g.\ loading as $\vec S+K\lambda\vec I=K(\vec S/K+\lambda\vec I)$.
+
+%=====================================================================
+\section{Exact finite-$K$ theory}\label{sec:theory}
+\subsection{Matched filter}
+$z=\vec p^H\vec R^{-1}\vec x/\sqrt{\vec p^H\vec R^{-1}\vec p}$ is complex Gaussian with unit variance and
+$|\mathbb E z|^2=\text{SNR}$ under $H_1$. Hence
+\[
+P_{FA}=e^{-\eta},\qquad P_D=Q_1\big(\sqrt{2\,\text{SNR}},\sqrt{2\eta}\big)\quad(2T_{\rm MF}\sim\chi'^2_2(2\,\text{SNR})).
+\]
+At $P_{FA}=10^{-3}$, $\eta=\ln10^3=6.908$.
+
+\subsection{Loss-factor representation of the adaptive detectors}
+Whiten by $\vec S$: $\vec y=\vec S^{-1/2}\vec x$, $\vec u=\vec S^{-1/2}\vec p/\|\vec S^{-1/2}\vec p\|$. Then
+$\beta=\|\vec y\|^2$, $t_A=|\vec u^H\vec y|^2$ and $\beta-t_A=\|\vec P_u^\perp\vec y\|^2$. Define Kelly's loss factor
+and an evidence variable
+\[
+\rho=\frac{1}{1+\beta-t_A}\in(0,1],\qquad F=t_A\,\rho .
+\]
+Following Kelly (1986): $\rho\sim\text{Beta}(L+1,N-1)$ with $L=K-N+1$, under both $H_0$ and $H_1$ (it depends only
+on the part of the whitened CUT orthogonal to the target direction); and given $\rho$, $F=|z|^2/w$ with
+$z\sim\mathcal{CN}(\sqrt{\text{SNR}\,\rho},1)$ and $w\sim\text{Gamma}(L,1)$ independent, i.e.\ $LF$ is noncentral
+$F(2,2L)$ with noncentrality $2\,\text{SNR}\,\rho$. Substituting,
+\[
+T_{\rm AMF}=\frac{F}{\rho},\qquad T_{\rm Kelly}=\frac{F}{1+F},\qquad T_{\rm Rao}=\rho\,\frac{F}{1+F}.
+\]
+Kelly's detector ignores $\rho$, the AMF divides by it and the Rao test multiplies by it.
+
+\subsection{False-alarm and detection probabilities}
+Under $H_0$, $P(F>g\mid\rho)=\mathbb E_w[e^{-gw}]=(1+g)^{-L}$. Writing $f(\rho)$ for the Beta$(L+1,N-1)$ density:
+\begin{align*}
+P_{FA}^{\rm AMF}(\eta)&=\int_0^1(1+\eta\rho)^{-L}f(\rho)\,d\rho, \\
+P_{FA}^{\rm Kelly}(\eta)&=(1-\eta)^{L}, \\
+P_{FA}^{\rm Rao}(\eta)&=\int_\eta^1\Big(1-\frac{\eta}{\rho}\Big)^{L}f(\rho)\,d\rho .
+\end{align*}
+The AMF expression agrees with Robey et al.\ (1992). $P_D$ follows from the same integrals with
+$P(F>g\mid\rho)=1-F_{\rm ncF}(Lg;\,2,2L,\,2\,\text{SNR}\,\rho)$ and $g=\eta\rho$ (AMF), $\eta/(1-\eta)$ (Kelly),
+$c/(1-c)$ with $c=\eta/\rho$ (Rao). Integrals are evaluated with 200-point Gauss--Legendre quadrature;
+thresholds for a target $P_{FA}$ are found by root finding.
+
+Two consequences used below: (i) none of these expressions depends on $\vec R$, so the unloaded detectors
+are CFAR; (ii) $T_{\rm Rao}<\rho$, so $P_D^{\rm Rao}\le P(\rho>\eta)$ at any SNR.
+
+\subsection{SINR loss (RMB)}
+For the adaptive weight $\vec w=\vec S^{-1}\vec p$,
+\[
+\rho_{\rm SINR}=\frac{|\vec w^H\vec p|^2}{(\vec w^H\vec R\vec w)(\vec p^H\vec R^{-1}\vec p)}\sim\text{Beta}(K-N+2,N-1),\qquad
+\mathbb E\rho_{\rm SINR}=\frac{K-N+2}{K+1},
+\]
+which equals $1/2$ (3 dB) at $K=2N-3=29$.
+
+%=====================================================================
+\section{Validation experiments}
+A threshold or probability estimated from $M$ trials has sampling standard deviation
+$\sqrt{P(1-P)/M}$. A simulated value is accepted if it lies within this error of the theory.
+All runs use fixed seeds and are reproducible with \texttt{code/python/run\_workload\_A.py}.
+
+\subsection{A1: matched filter with known $\vec R$}
+$10^6$ $H_0$ trials and $4\times10^4$ $H_1$ trials per SNR point, using the true 3-jammer $\vec R$.
+\begin{figure}[H]
+\centering\includegraphics[width=0.78\linewidth]{A1_mf.png}
+\caption{Known-$\vec R$ matched filter. Left: $P_{FA}$ vs threshold. Right: $P_D$ vs SNR at $P_{FA}=10^{-3}$.}
+\end{figure}
+At $\eta=6.908$ the measured false-alarm rate is $1.016\times10^{-3}$ (standard deviation $0.032\times10^{-3}$).
+Over the whole threshold grid the largest deviation is $2.2\sigma$. $P_D$ agrees with Marcum-$Q$ to within
+$0.003$. This validates the steering vectors, the covariance, the complex Gaussian generator and the
+SNR-to-$\alpha$ mapping. The clairvoyant ceiling is $P_D=0.9$ at SNR $=10.8$ dB.
+
+\subsection{A2: false-alarm probability of the adaptive detectors}
+$4\times10^5$ $H_0$ trials for each $K\in\{18,24,32,48\}$, true $\vec R$.
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{A2_pfa.png}
+\caption{$P_{FA}$ vs threshold for AMF (log threshold axis), Kelly and Rao. Lines: exact theory; circles: MC.}
+\end{figure}
+For every detector and every $K$ the MC curve lies on the theory; the largest deviations are $2.2\sigma$
+(AMF), $2.4\sigma$ (Kelly) and $2.3\sigma$ (Rao) over about 40 threshold values per curve, consistent with
+sampling noise. Kelly's closed form gives $\eta=0.9$ exactly at $K=18$ ($L=3$). The AMF threshold grows
+sharply as $K\to N$ (69.7 at $K=18$ vs.\ 0.35 at $K=48$), a consequence of the $1/\rho$ factor.
+
+\subsection{A3: CFAR across interference layouts}
+$K=24$, $6\times10^5$ $H_0$ trials per layout. As a negative control, thresholds were also estimated
+for the AMF with diagonal loading $\vec S/K+10\vec I$ ($2\times10^5$ trials).
+\begin{figure}[H]
+\centering\includegraphics[width=0.82\linewidth]{A3_cfar.png}
+\caption{$P_{FA}$ vs threshold for four layouts. Dashed: exact threshold at $P_{FA}=10^{-3}$.}
+\end{figure}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Layout & $\operatorname{cond}\vec R$ & AMF & Kelly & Rao & AMF, loaded\\
+\midrule
+L1: 3 jammers, 35 dB (baseline) & $6.2\times10^4$ & 3.487 & 0.5364 & 0.2499 & 0.0308\\
+L2: 1 jammer at $5^\circ$, 50 dB & $1.6\times10^6$ & 3.531 & 0.5360 & 0.2490 & 0.0280\\
+L3: 6 jammers, 20--45 dB & $5.1\times10^5$ & 3.499 & 0.5358 & 0.2502 & 0.0373\\
+L4: white noise, $\sigma^2=10$ & 1 & 3.468 & 0.5377 & 0.2515 & 0.1930\\
+\midrule
+Exact (unloaded) & --- & 3.495 & 0.5358 & 0.2501 & ---\\
+\bottomrule
+\end{tabular}
+\caption{MC thresholds at $P_{FA}=10^{-3}$, $K=24$.}
+\end{table}
+The unloaded thresholds agree to within 1\% across layouts, which is the size of the MC error of a quantile
+estimated from 600 exceedances, and they bracket the exact values. The reason is invariance: whitening by
+$\vec R$ leaves $t_A$ and $\beta$ unchanged and makes the whitened data $\mathcal{CN}(\vec 0,\vec I)$. The loaded
+thresholds change by $1.2\times$ (L3) and $6.3\times$ (L4) relative to L1, showing that the test can detect a
+violation and that loading breaks CFAR: after whitening, the loading term becomes $\lambda\vec R^{-1}$, which
+depends on $\vec R$.
+
+\subsection{A4: SINR loss and the RMB law}
+$2\times10^4$ training sets for each of 17 values of $K$ from 17 to 160.
+\begin{figure}[H]
+\centering\includegraphics[width=0.8\linewidth]{A4_sinr.png}
+\caption{Left: mean SINR loss vs $K$ with 10--90\% band. Right: distribution at $K=29$ vs Beta$(15,15)$.}
+\end{figure}
+The MC mean matches $(K-N+2)/(K+1)$ to within 0.01 dB at every $K$. At $K=29$ the mean loss is $0.4994$
+($-3.02$ dB) and a Kolmogorov--Smirnov test against Beta$(15,15)$ gives $p=0.60$. Selected values:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+$K$ & 17 & 20 & 24 & 29 & 32 & 48 & 96\\
+\midrule
+MC mean loss (dB) & $-7.78$ & $-5.45$ & $-3.97$ & $-3.02$ & $-2.63$ & $-1.59$ & $-0.73$\\
+RMB (dB) & $-7.78$ & $-5.44$ & $-3.98$ & $-3.01$ & $-2.63$ & $-1.59$ & $-0.73$\\
+\bottomrule
+\end{tabular}
+\caption{Mean SINR loss vs $K$ (full table in \texttt{results/tables/sinr\_loss\_vs\_K.csv}).}
+\end{table}
+
+\subsection{A5: detection probability, full pipeline}
+For $K=24$ and $48$: thresholds from \texttt{calib} ($10^6$ $H_0$ trials), $3\times10^4$ $H_1$ trials per SNR
+point, compared with the exact $P_D$ of Section~\ref{sec:theory}.
+\begin{figure}[H]
+\centering\includegraphics[width=0.78\linewidth]{A5_pd.png}
+\caption{$P_D$ vs SNR at $P_{FA}=10^{-3}$. Lines: exact; circles: MC; dotted: clairvoyant MF.}
+\end{figure}
+The largest absolute difference is $0.008$ ($K=24$) and $0.011$ ($K=48$), the size expected from the MC
+error of the calibrated thresholds. At $K=24$ the ordering at high $P_D$ is Kelly $>$ AMF $>$ Rao; at $K=48$
+the curves nearly coincide. Rao's $P_D$ saturates at $P(\rho>\eta)$: $0.95$ at $K=24$ and $0.13$ at $K=18$.
+
+%=====================================================================
+\section{Reference thresholds}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}r rr rr rr@{}}
+\toprule
+& \multicolumn{2}{c}{AMF} & \multicolumn{2}{c}{Kelly} & \multicolumn{2}{c}{Rao}\\
+$K$ & exact & MC & exact & MC & exact & MC\\
+\midrule
+17 & 328.5 & 334.6 & 0.9684 & 0.9681 & 0.3339 & 0.3324\\
+18 & 69.69 & 69.30 & 0.9000 & 0.9000 & 0.3187 & 0.3194\\
+20 & 14.68 & 14.88 & 0.7488 & 0.7483 & 0.2921 & 0.2930\\
+24 & 3.495 & 3.444 & 0.5358 & 0.5338 & 0.2501 & 0.2510\\
+29 & 1.426 & 1.444 & 0.3895 & 0.3902 & 0.2120 & 0.2130\\
+32 & 1.001 & 1.006 & 0.3339 & 0.3353 & 0.1942 & 0.1941\\
+48 & 0.3462 & 0.3494 & 0.1889 & 0.1894 & 0.1340 & 0.1344\\
+64 & 0.2000 & 0.2009 & 0.1315 & 0.1316 & 0.1023 & 0.1025\\
+96 & 0.1060 & 0.1065 & 0.0818 & 0.0821 & 0.0694 & 0.0699\\
+\bottomrule
+\end{tabular}
+\caption{Thresholds at $P_{FA}=10^{-3}$, convention $\vec S=\vec X\vec X^H$. MC: $10^6$ $H_0$ trials per $K$.
+Known-$\vec R$ MF: $\eta=6.908$.}
+\end{table}
+MC and exact values agree within 2\%. By CFAR the table holds for any $\vec R$ when $\vec S$ is unloaded.
+With $\hat{\vec R}=\vec S/K$ instead, $\hat t_A=Kt_A$ and $\hat\beta=K\beta$, so AMF thresholds scale by $K$ and the Kelly statistic is written
+$\hat t_A/(K+\hat\beta)$ (same value, same threshold). The table is not valid with loading or shrinkage; such thresholds must
+be recalibrated with \texttt{calib} for each scenario.
+
+\textbf{Number of trials.} $\operatorname{sd}(\hat P_{FA})/P_{FA}\approx1/\sqrt{MP_{FA}}$, i.e.\ 32\%, 7\% and 3\%
+for $M=10^4$, $2\times10^5$ and $10^6$ at $P_{FA}=10^{-3}$. We use $M\ge200/P_{FA}$ for thresholds and $10^6$
+for the reference table.
+
+%=====================================================================
+\section{Conclusions}
+\begin{enumerate}
+\item The simulator is trustworthy: five independent checks agree with closed-form theory within MC error
+      (MF, Kelly, exact AMF and Rao, RMB, finite-$K$ $P_D$).
+\item Without loading, the AMF, Kelly and Rao detectors are exactly CFAR; one threshold table serves every
+      interference layout.
+\item The RMB law holds; a 3 dB average SINR loss is reached at $K=29\approx2N$, which sets the scale for
+      the finite-$K$ comparison.
+\item The loss-factor representation explains the detectors' differences: Kelly ignores $\rho$, the AMF divides
+      by it and the Rao test multiplies by it. In particular, Rao's detection probability is capped by
+      $P(\rho>\eta)$ at small $K$.
+\item Diagonal loading breaks CFAR; loaded thresholds must be recalibrated per scenario.
+\end{enumerate}
+
+%=====================================================================
+\appendix
+\section{Files and reproduction}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lp{10.2cm}@{}}
+\toprule
+\texttt{code/matlab/} & the five shared functions, \texttt{finiteK\_theory.m} (exact $P_{FA}$, $P_D$, $\eta$),
+\texttt{workload\_A.m} (experiments A1--A6). Requires R2022a+ and the Statistics and Machine Learning Toolbox.\\
+\texttt{code/python/} & \texttt{harness.py} (shared functions and exact theory), \texttt{plotstyle.py},
+\texttt{run\_workload\_A.py} (A1--A6). Requires numpy, scipy, matplotlib.\\
+\texttt{results/mat/} & one file per experiment, fields \texttt{exp, cfg, xaxis, xlabel, curves, curve\_names, takeaway} plus extras.\\
+\texttt{results/figures/} & the figures in this report.\\
+\texttt{results/tables/} & \texttt{threshold\_table\_Pfa1e-3.csv}, \texttt{cfar\_thresholds\_K24.csv},
+\texttt{sinr\_loss\_vs\_K.csv}, \texttt{summary.json}.\\
+\texttt{report/} & \LaTeX{} source of this report (\texttt{Report\_Workload\_A.pdf}).\\
+\bottomrule
+\end{tabular}
+\end{table}
+Python: \texttt{cd code/python; python3 run\_workload\_A.py} (or e.g.\ \texttt{A1 A4} for selected experiments);
+outputs go to \texttt{results/}. MATLAB: make \texttt{code/matlab} the current folder and run \texttt{workload\_A.m}
+section by section. The results in this report were produced with the Python code; the MATLAB code mirrors it
+and should agree within MC error (different random streams).
+
+\section*{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2em]
+\item E.\ J.\ Kelly, ``An adaptive detection algorithm,'' \emph{IEEE Trans.\ Aerosp.\ Electron.\ Syst.}, vol.\ 22, no.\ 2, pp.\ 115--127, 1986.
+\item F.\ C.\ Robey, D.\ R.\ Fuhrmann, E.\ J.\ Kelly, R.\ Nitzberg, ``A CFAR adaptive matched filter detector,'' \emph{IEEE Trans.\ Aerosp.\ Electron.\ Syst.}, vol.\ 28, no.\ 1, pp.\ 208--216, 1992.
+\item A.\ De Maio, ``Rao test for adaptive detection in Gaussian interference with unknown covariance matrix,'' \emph{IEEE Trans.\ Signal Process.}, vol.\ 55, no.\ 7, pp.\ 3577--3584, 2007.
+\item I.\ S.\ Reed, J.\ D.\ Mallett, L.\ E.\ Brennan, ``Rapid convergence rate in adaptive arrays,'' \emph{IEEE Trans.\ Aerosp.\ Electron.\ Syst.}, vol.\ 10, no.\ 6, pp.\ 853--863, 1974.
+\end{enumerate}
+\end{document}
