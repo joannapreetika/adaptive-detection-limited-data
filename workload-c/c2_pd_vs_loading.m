@@ -48,14 +48,8 @@ for ik = 1:nK
     end
 end
 
-%% Checks
-% 1) Unloaded Kelly threshold vs theory: Pfa = (1 - eta)^(K-N+1)
-fprintf('\nUnloaded Kelly threshold, Monte Carlo vs theory:\n');
-for ik = find(Klist >= N)
-    K = Klist(ik);
-    fprintf('  K = %2d: %.4f vs %.4f\n', K, eta_unl(ik, 2), 1 - Pfa^(1/(K - N + 1)));
-end
-% 2) Actual Pfa of one loaded threshold on fresh noise-only data
+%% Check: actual Pfa of one loaded threshold on fresh noise-only data
+% (the unloaded Kelly threshold check is in Workload B)
 ik = find(Klist == 16); il = find(LNR_dB == 10);
 rng(999);
 pfa_check = pd_mc(R, 16, 2e5, 0, p, @(S) S + 16*10*eye(N), squeeze(eta(ik, il, :)).');

@@ -1,0 +1,59 @@
+% =====================================================================
+%  SDET project report: IEEE conference template (A4, 10 pt)
+%  Do NOT edit IEEEtran.cls. Max 8 pages excluding references and appendix.
+%  Each section lives in sections/; workload-specific text is in separate
+%  files (…_a, …_b, …_c, …_d) so everyone can edit their own part.
+%  Figures go in figures/ (prefix a_, b_, c_, d_ by workload).
+%  See README.md in this folder.
+% =====================================================================
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\graphicspath{{figures/}}
+
+% visible placeholder for parts still to be written (remove before submission)
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\repo}{\url{https://github.com/joannapreetika/adaptive-detection-limited-data}}
+
+\begin{document}
+
+\title{Wald vs.\ Rao vs.\ GLRT for Adaptive Detection\\ with Limited Training Data}
+
+\author{
+\IEEEauthorblockN{Joanna Preetika Allu}
+\IEEEauthorblockA{IIIT Hyderabad}
+\and
+\IEEEauthorblockN{Kavya Pandey}
+\IEEEauthorblockA{IIIT Hyderabad}
+\and
+\IEEEauthorblockN{Sricharan Vinoth Kumar}
+\IEEEauthorblockA{IIIT Hyderabad}
+\and
+\IEEEauthorblockN{Subal Manchanda}
+\IEEEauthorblockA{IIIT Hyderabad}
+}
+
+\maketitle
+
+\input{sections/0_abstract}
+\input{sections/1_introduction}
+\input{sections/2_background}
+\input{sections/3_methodology}
+\input{sections/4_setup}
+\input{sections/5_results}
+\input{sections/6_discussion}
+\input{sections/7_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\appendices
+\input{sections/appendix}
+
+\end{document}

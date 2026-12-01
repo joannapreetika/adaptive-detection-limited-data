@@ -1,0 +1,48 @@
+\section{Methodology}\label{sec:method}
+
+% ---- shared ----
+\subsection{Shared simulator}
+All workloads use the same five MATLAB functions (folder \texttt{shared-functions/} in the repository):
+\texttt{steer} (steering vector), \texttt{make\_cov} (noise plus jammers covariance), \texttt{gen\_data}
+(complex Gaussian test and training snapshots), \texttt{detect} (the three statistics) and \texttt{calib}
+(Monte Carlo threshold). One linear solve gives all three statistics, so the three tests are always compared on
+the same random data. Loading is passed to \texttt{detect} and \texttt{calib} as a change of $\mathbf S$; it must be
+given on the same scale as $\mathbf S$, i.e.\ $\mathbf S+K\lambda\mathbf I$.
+
+\subsection{Thresholds and performance measures}
+Every detector is run at a false-alarm probability $P_{FA}=10^{-3}$.
+Without loading the thresholds follow from exact theory (Workload A).
+With loading there is no closed form, so each threshold is the $(1-P_{FA})$ quantile of the statistic over at least
+$10^5$ simulated noise-only trials, computed with the same covariance, steering vector and loading as the test.
+We measure:
+\begin{itemize}
+\item the detection probability $P_D$ at a fixed SNR of 10.8~dB, where the MF with known $\mathbf R$ has $P_D=0.9$;
+\item the SNR each test needs to reach $P_D=0.9$, and its gap to the MF;
+\item the number of snapshots $K$ needed for a given loss;
+\item the mean SINR loss of the adaptive filter;
+\item the actual false-alarm rate when the threshold was set for a different interference than the one present.
+\end{itemize}
+Where curves are compared (e.g.\ different loading levels), the same random draws are reused, so differences come from
+the method and not from Monte Carlo noise.
+
+% ---- Workload A ----
+\subsection{Exact finite-$K$ theory for validation (Workload A)}
+Using Kelly's loss factor (Section~\ref{sec:background}), the false-alarm and detection probabilities of all three
+unloaded tests can be written as one-dimensional integrals, evaluated numerically (Appendix~\ref{app:a}).
+Each simulator output is compared with these exact values and with the MF and RMB results; a result passes if it is
+within its Monte Carlo standard deviation $\sqrt{P(1-P)/M}$ for $M$ trials.
+
+% ---- Workload B ----
+\todo{Workload B: method (grid of $K$ and SNR, how $K_{\min}$ and the SNR gap are found, paired differences).}
+
+% ---- Workload C ----
+\subsection{Diagonal loading study (Workload C)}
+We load at a fixed level, $\mathbf S/K+\lambda\mathbf I$ with LNR from 0 to 20~dB, recalibrate the thresholds for every
+loading level and $K$, and then measure SINR loss, $P_D$, the SNR needed for $P_D=0.9$, and the snapshots needed.
+To measure the cost in false alarms, thresholds set for the nominal interference are applied to data with different
+noise power, jammer power, jammer directions or number of jammers. Finally we test a loading level that follows the
+data: $\lambda=\text{LNR}\cdot\hat\sigma^2$, where $\hat\sigma^2$ is the median of the nonzero eigenvalues of $\mathbf S/K$,
+a simple estimate of the noise power that scales with it.
+
+% ---- Workload D ----
+\todo{Workload D: method (steering mismatch, contaminated training, Ledoit--Wolf and fixed shrinkage).}

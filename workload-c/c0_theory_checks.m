@@ -2,7 +2,7 @@
 % (a) Loaded SINR loss  E[rho] ~ (K+1-J)/(K+1)   (RMB with N-1 replaced by J)
 % (b) Large-K loaded loss vs loading level: where loading starts to fill the jammer nulls
 % (c) beta_perp = beta - tA (whitened energy of x orthogonal to p, target-free):
-%     unloaded mean (N-1)/(K-N+1) vs simulation, and how much loading shrinks it
+%     how much loading shrinks it compared with the unloaded mean (N-1)/(K-N+1)
 % (d) Rao ceiling: Rao = Kelly/(1+beta_perp) < 1/(1+beta_perp), so for ANY SNR
 %     Pd_Rao <= P(beta_perp < 1/eta_Rao - 1). Compared with Rao's Pd at 40 dB SNR.
 % Uses the saved results of C1, C2 and C5.
@@ -45,22 +45,19 @@ g = abs(steer(N, theta_j)'*p).^2 / N^2;     % beam pattern of p at the jammer an
 fprintf('    Quiescent beam pattern at the jammers %s deg: %s dB\n', mat2str(theta_j), ...
     mat2str(round(10*log10(g.'), 1)));
 
-%% (c) beta_perp: unloaded theory vs simulation, and loaded
-fprintf('\n(c) Mean beta_perp under H0 (unloaded theory (N-1)/(K-N+1))\n');
-M = 2e4;
-Kb = [8 16 24 48];
-for K = Kb
+%% (c) beta_perp with loading vs the unloaded value
+% Unloaded: exact result (N-1)/(K-N+1) (Kelly; Workload B covers the unloaded beta law).
+% Loaded large-K approximation: [J + (N-1-J) sigma^2/(sigma^2+lam)] / K.
+fprintf('\n(c) Mean beta_perp under H0: unloaded (theory) vs loaded at 14 dB (sim and approx)\n');
+M = 2e4; J = numel(theta_j); lam = 10^(14/10);
+for K = [8 16 24 48]
     rng(9000 + K);
     [x, X] = gen_data(R, K, M);
     S = pagemtimes(X, 'none', X, 'ctranspose');
-    bl = mean(beta_perp(x, S + K*10^(14/10)*eye(N), p));
-    if K > N
-        bu = mean(beta_perp(x, S, p));
-        fprintf('  K = %2d: unloaded theory %.3f, sim %.3f | loaded (14 dB) sim %.3f\n', ...
-                K, (N-1)/(K-N+1), bu, bl);
-    else
-        fprintf('  K = %2d: unloaded n/a                     | loaded (14 dB) sim %.3f\n', K, bl);
-    end
+    bl = mean(beta_perp(x, S + K*lam*eye(N), p));
+    bu = (N-1)/(K-N+1); if K <= N, bu = NaN; end
+    fprintf('  K = %2d: unloaded %.3f | loaded sim %.3f, approx %.3f\n', ...
+            K, bu, bl, (J + (N-1-J)/(1+lam))/K);
 end
 
 %% (d) Rao ceiling vs Rao Pd at very high SNR (C2 thresholds)

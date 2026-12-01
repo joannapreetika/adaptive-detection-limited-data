@@ -1,0 +1,50 @@
+\section{Background and Related Work}\label{sec:background}
+
+% ---- shared (drafted from Workloads A and C; edit together) ----
+\subsection{Problem model}
+An array of $N$ sensors gives one snapshot $\mathbf x$ from the cell under test:
+\begin{equation}
+H_0:\ \mathbf x=\mathbf n, \qquad H_1:\ \mathbf x=\alpha\mathbf p+\mathbf n, \qquad \mathbf n\sim\mathcal{CN}(\mathbf 0,\mathbf R),
+\end{equation}
+where $\mathbf p$ is the known steering vector of the look direction and the amplitude $\alpha$ and covariance
+$\mathbf R$ are unknown. $K$ target-free training snapshots give the sample covariance
+$\mathbf S=\sum_{k=1}^{K}\mathbf x_k\mathbf x_k^H$; $\mathbf S/K$ is the maximum-likelihood estimate of $\mathbf R$.
+With $\mathbf R$ known, the best detector is the matched filter (MF), whose output signal-to-interference-plus-noise
+ratio (SINR) is $|\alpha|^2\mathbf p^H\mathbf R^{-1}\mathbf p$. We call this the SNR throughout.
+
+\subsection{The three adaptive detectors}
+All three tests are functions of two numbers computed from the data,
+$t_A=|\mathbf p^H\mathbf S^{-1}\mathbf x|^2/(\mathbf p^H\mathbf S^{-1}\mathbf p)$ and $\beta=\mathbf x^H\mathbf S^{-1}\mathbf x$:
+\begin{equation}
+T_{\rm AMF}=t_A,\quad T_{\rm Kelly}=\frac{t_A}{1+\beta},\quad T_{\rm Rao}=\frac{T_{\rm Kelly}}{1+\beta-t_A}.
+\end{equation}
+The AMF \cite{robey1992} is the Wald test: it plugs the training-only estimate into the MF.
+Kelly's GLRT \cite{kelly1986} fits $\alpha$ and $\mathbf R$ under both hypotheses.
+The Rao test \cite{demaio2007} only fits $H_0$, so it puts the test vector into the covariance estimate as well.
+For large $K$ all three tend to the MF \cite{kay1998}.
+
+A useful way to see how they differ is Kelly's \emph{loss factor} $\rho=1/(1+\beta-t_A)\in(0,1]$ \cite{kelly1986}.
+It measures how well the estimated covariance fits the part of the test vector that does \emph{not} point at the
+target, so it does not depend on the target at all. With $F=t_A\rho$ the three statistics become
+$T_{\rm AMF}=F/\rho$, $T_{\rm Kelly}=F/(1+F)$ and $T_{\rm Rao}=\rho F/(1+F)$:
+\textbf{Kelly ignores $\rho$, the AMF divides by it and the Rao test multiplies by it.}
+When $K$ is large, $\rho\approx1$ and the tests coincide; when $K$ is small, $\rho$ is small and random and they differ.
+Without loading, all three keep a constant false-alarm rate (CFAR): their thresholds do not depend on $\mathbf R$.
+
+\subsection{How much training data is needed}
+Reed, Mallett and Brennan (RMB) \cite{reed1974} showed that the adaptive filter $\mathbf S^{-1}\mathbf p$ loses, on
+average, a factor $(K-N+2)/(K+1)$ of the best SINR, whatever $\mathbf R$ is. The loss is 3~dB at $K=2N-3$.
+This is the origin of the ``$2N$ snapshots'' rule. With fewer snapshots the estimate is poor, and for $K<N$ it
+cannot even be inverted.
+
+% ---- Workload C ----
+\subsection{Diagonal loading}
+Diagonal loading replaces $\mathbf S/K$ by $\mathbf S/K+\lambda\mathbf I$ \cite{carlson1988}. We give its level as
+the loading-to-noise ratio $\text{LNR}=\lambda/\sigma^2$ in dB. Carlson \cite{carlson1988} explains it with eigenvalues:
+the few large eigenvalues of the jammers are barely changed, so the jammers are still cancelled, while the many small
+noise eigenvalues, which are badly estimated from few snapshots, are lifted and evened out. As a result only the
+jammer directions have to be learned, and about $2J$ snapshots are enough for $J$ jammers \cite{hudson1981}.
+Loading also makes the estimate invertible for $K<N$. Its known drawback is that the detectors are no longer CFAR.
+
+% ---- Workload B / D: add related work here if needed ----
+\todo{Workload B / D: related work on the finite-$K$ comparison and on robustness (mismatch, outliers, shrinkage), if needed.}

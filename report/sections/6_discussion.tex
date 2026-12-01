@@ -1,0 +1,50 @@
+\section{Discussion and Inferences}\label{sec:discussion}
+
+% ---- shared ----
+\textbf{One number explains the differences.} Kelly's loss factor $\rho$ measures how well the estimated covariance
+fits the target-free part of the test vector. Kelly's test ignores it, the AMF divides by it and the Rao test
+multiplies by it. Every difference we see between the tests comes from how small and how random $\rho$ is: with
+little training data it is small and random, so the tests disagree; with plenty of data, or with loading, it is close
+to 1 and they agree.
+
+% ---- Workload A ----
+\textbf{The comparisons can be trusted.} The simulator matches exact theory in every check (Workload A), and without
+loading the tests are exactly CFAR, so differences of a fraction of a dB are real effects, not artefacts.
+
+% ---- Workload B ----
+\todo{Workload B: inferences on the finite-$K$ divergence (ranking vs $K$, when Rao fails, how the gap relates to $E[\beta]$).}
+
+% ---- Workload C ----
+\textbf{Loading changes the size of the problem from $N$ to $J$.} Without loading every one of the $N$ directions
+of the covariance has to be learned from the data, which takes about $2N$ snapshots. With loading only the $J$ jammer
+directions matter, so about $2J$ are enough. The same substitution explains why the three tests agree once loaded:
+the part of $\rho$ that varies falls from order $N/K$ to order $J/K$. In practice this means a short training window,
+for example $K=8$ cells for a 16-element array, is usable only with loading.
+
+\textbf{There is a wide, safe range of loading.} Loading must be clearly above the noise level, to even out the
+badly estimated noise eigenvalues, and clearly below the jammer power, so that the jammers are still cancelled.
+Here that leaves 12--16~dB in the middle of a range from about 6--8~dB to about 30~dB, which is why the results are
+not sensitive to the exact choice.
+
+\textbf{Kelly's test is the best choice with loading.} It needs the fewest snapshots, the least SNR, and it is the
+least affected when the jammer scene changes. Its normalisation by $1+\beta$ acts like a threshold that adapts to each
+trial. The AMF fails abruptly when training is short or the number of jammers changes; the Rao test is the most
+sensitive to too little loading.
+
+\textbf{Loading trades CFAR for detection.} A loaded detector's threshold depends on the noise level it was set for.
+Since the noise power is rarely known to within 3~dB, a fixed loading level is risky: $P_{FA}$ can rise 30-fold.
+Tying the loading level to a noise estimate taken from the same training data keeps most of the benefit and restores
+an almost constant false-alarm rate.
+
+% ---- Workload D ----
+\todo{Workload D: inferences on robustness (which test to use under mismatch; outliers; shrinkage vs loading).}
+
+% ---- consistency across workloads ----
+\textbf{Consistency.} The workloads agree where they overlap: Workload B's unloaded SNR values match an independent
+run in Workload C within 0.15~dB (AMF, Kelly), and Workload D finds the same best loading level (14--16~dB) as
+Workload C.
+
+\textbf{Limitations.} All results use one array size and one jammer scene with strong, well-separated jammers;
+weak or closely spaced jammers may need more snapshots. Ground clutter and non-homogeneous training data are not
+modelled. Loaded thresholds come from Monte Carlo runs with $10^5$ trials, so false-alarm rates are known to about
+$\pm$10--20\%.

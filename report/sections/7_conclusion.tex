@@ -1,0 +1,16 @@
+\section{Conclusion and Future Work}\label{sec:conclusion}
+We compared the AMF (Wald), Kelly's GLRT and the Rao test for adaptive detection with limited training data, and
+studied diagonal loading. Our main findings:
+\begin{itemize}
+\item The shared simulator agrees with exact finite-sample theory, and without loading all three tests are CFAR (Workload A).
+\item \todo{Workload B: main finding(s).}
+\item Diagonal loading at about 12--16~dB above the noise cuts the training needed from about $2N$ to about $2J$
+      snapshots, lets 8 snapshots do the work of 48, and shrinks the SNR gap between the three tests from 7.9~dB to
+      0.2~dB at $K=24$. Kelly's test is the best of the three with loading (Workload C).
+\item The price of loading is the false-alarm rate, which then depends on the noise power (up to 30 times for a 3~dB
+      error); setting the loading from a noise estimate removes this (Workload C).
+\item \todo{Workload D: main finding(s).}
+\end{itemize}
+\textbf{Future work:} weak or closely spaced jammers, where the $2J$ rule may fail; noise estimates that stay reliable
+with many jammers; ground clutter and space-time (STAP) data; and non-homogeneous training data.
+\todo{Workloads B/D: add future work if any.}

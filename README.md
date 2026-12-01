@@ -24,13 +24,10 @@ adaptive-detection-limited-data/
 ├── workload-a/              harness validation and CFAR
 ├── workload-b/              Task 1: finite-K divergence of the three tests
 ├── workload-c/              Task 2: diagonal loading
-│   ├── c1_sinr_loss.m
-│   ├── c2_....m
-│   └── results/
-│       ├── c1_sinr_loss.png
-│       └── c1_sinr_loss.mat
 ├── workload-d/              robustness: steering mismatch, contaminated training, shrinkage
+│   (each workload folder: its MATLAB scripts, plus results/ with figures and .mat files)
 │
+├── report/                  combined project report, IEEE conference LaTeX (see report/README.md)
 └── toy-example/             mid-evaluation code (sdetmid.m) and slides
 ```
 
@@ -42,8 +39,7 @@ adaptive-detection-limited-data/
   ```
   so scripts are run from inside their own workload folder. If a shared function needs a change, change it there and tell the team.
 - **One folder per workload**: `workload-a/` to `workload-d/`.
-- **One script per sub-workload**, named `<workload letter><step number>_<short_name>.m`, all lowercase, e.g. `c1_sinr_loss.m`, `c2_pd_vs_loading.m`, `a1_mf_check.m`.
-- **Outputs go in that workload's `results/` folder**, with the same base name as the script that made them: `results/c1_sinr_loss.png` (figure) and `results/c1_sinr_loss.mat` (data). Every script can be rerun to regenerate its results.
+- **Outputs (figures and `.mat` files) go in that workload's `results/` folder.** Every script can be rerun to regenerate its results.
 
 ### Shared scenario
 
@@ -67,12 +63,12 @@ Used by every workload unless an experiment deliberately changes it:
 - Keep the same plotting order for the same quantities across panels so the default colours match. To give a second set of curves (e.g. unloaded, dashed) the same colours, use `set(gca, 'ColorOrderIndex', 1)` before plotting them.
 - Reference lines (nominal Pfa, clairvoyant Pd, 3 dB, 2J, ...) with `yline` / `xline`, no colour given.
 - Every panel gets a title and axis labels with units; label series with `'DisplayName'` and add a `legend`. Use a log y-axis for Pfa, with decade ticks.
-- Save with `saveas(gcf, 'results/<script name>.png')`.
+- Save as PNG in `results/` with `saveas`.
 - The saved PNG follows each person's MATLAB theme (dark or light). For the final deck, regenerate all figures with the same theme so the slides match.
 
 **`.mat` files**
 
-- One per script: `save('results/<script name>.mat', ...)`, saving **plain named variables** (not one big struct), so `load` gives them directly.
+- Save to `results/` with `save`, as **plain named variables** (not one big struct), so `load` gives them directly.
 - Include:
   - the scenario parameters used (`N`, `theta_t`, `theta_j`, `jnr_dB`, `Pfa`, ... as relevant),
   - the swept values (e.g. K grid, `LNR_dB`, SNR grid),
@@ -80,5 +76,5 @@ Used by every workload unless an experiment deliberately changes it:
   - `tests = {'AMF', 'Kelly', 'Rao'}` when results are per test,
   - the results themselves (thresholds, Pd, Pfa, losses, ...).
 - Result arrays have one dimension per swept variable, in the order they are swept, with the **test as the last dimension**: e.g. `Pd(K, LNR, test)`, `pfa(scenario, K, LNR, test)`.
-- Quantities in dB carry a `_dB` suffix (`LNR_dB`, `SNR_dB`, `jnr_dB`). SNR always means the clairvoyant output SINR, \|α\|² pᴴR⁻¹p.
+- SNR always means the clairvoyant output SINR, \|α\|² pᴴR⁻¹p.
 - Set `rng(...)` in the script so results can be regenerated exactly.

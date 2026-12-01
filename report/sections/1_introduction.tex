@@ -1,0 +1,29 @@
+\section{Introduction}
+In radar, sonar and other array systems, a target in one range cell (the \emph{cell under test}) has to be
+detected against interference made of receiver noise and jammers. The best detector needs the interference
+covariance matrix $\mathbf R$, which is unknown. It is estimated from $K$ nearby cells that are assumed to hold
+no target but the same interference (the \emph{training data}). In practice $K$ is small: the interference
+changes with range and time, so only a few cells are similar enough to the cell under test.
+
+Three classical tests deal with the unknown $\mathbf R$ in different ways: the Wald test (here the adaptive
+matched filter, AMF), the generalized likelihood ratio test (GLRT, Kelly's detector) and the Rao test.
+With a lot of training data they become the same detector. With little training data they differ, and all of
+them lose performance because the covariance estimate is poor. \emph{Diagonal loading}, adding a constant to
+the diagonal of the estimate, is the standard remedy. This project asks:
+\begin{enumerate}
+\item How and why do the three tests differ when $K$ is small?
+\item How does diagonal loading change their performance and the gap between them?
+\end{enumerate}
+
+The work was split into four parts, all sharing one simulator and one scenario:
+\begin{itemize}
+\item \textbf{A, validation:} check the simulator against exact theory and show which detectors keep a
+      constant false-alarm rate (CFAR).
+\item \textbf{B, finite training data:} \todo{Workload B: one line.}
+\item \textbf{C, diagonal loading:} how much loading to use, how many snapshots it saves, how it changes the gap
+      between the tests, and what it costs in false alarms.
+\item \textbf{D, robustness:} \todo{Workload D: one line.}
+\end{itemize}
+Section~\ref{sec:background} reviews the detectors and loading, Sections~\ref{sec:method}--\ref{sec:setup}
+describe the method and experiments, Section~\ref{sec:results} gives the results, and
+Sections~\ref{sec:discussion}--\ref{sec:conclusion} discuss them. All code is at \repo.

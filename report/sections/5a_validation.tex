@@ -1,0 +1,44 @@
+% =====================  Workload A: simulator validation  =====================
+\subsection{Is the simulator trustworthy? (Workload A)}
+The differences between the three tests are often only 1--2~dB, so a small bug in the simulator (for example a
+wrong scale in the noise) could look like a detector effect. More trials do not reveal such errors, because they
+reduce random error, not bias. We therefore compared the simulator with exact answers (Table~\ref{tab:a_checks}).
+
+\begin{table}[t]
+\centering
+\caption{Simulator checks against exact theory (Workload A)}
+\label{tab:a_checks}
+\footnotesize
+\begin{tabular}{@{}p{2.6cm}p{2.7cm}p{2.3cm}@{}}
+\toprule
+Check & Simulation & Theory\\
+\midrule
+A1: MF, known $\mathbf R$ & $P_{FA}=1.016\times10^{-3}$ ($\pm0.032$); $P_D$ within 0.003 & $10^{-3}$; Marcum-$Q$\\
+A2: $P_{FA}$ of AMF, Kelly, Rao, $K=18\ldots48$ & largest deviation $2.4\sigma$ over $\sim$40 thresholds per curve & exact finite-$K$ formulas\\
+A3: CFAR, 4 layouts ($\mathrm{cond}\,\mathbf R$ from 1 to $1.6\times10^6$) & unloaded thresholds equal within 1\% & identical\\
+A4: SINR loss & within 0.01~dB at every $K$; $-3.02$~dB at $K=29$ & RMB; $-3.01$~dB\\
+A5: $P_D$, full pipeline, $K=24,48$ & largest difference 0.008 / 0.011 & exact $P_D$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{All five checks pass within Monte Carlo error}, so later differences between detectors are real.
+Three further points come out of these checks:
+\begin{itemize}
+\item \textbf{Without loading, all three tests are CFAR.} Their thresholds stayed the same (within 1\%) for four very
+      different interference layouts, from white noise to a 50~dB jammer near the target. One threshold table
+      (Appendix~\ref{app:a}) therefore serves every scenario.
+\item \textbf{With loading they are not.} As a control, a loaded AMF threshold changed by up to 6.3 times between the
+      same layouts. Workload C measures what this means for false alarms.
+\item \textbf{The Rao test has a ceiling.} Since $T_{\rm Rao}<\rho$, its $P_D$ can never exceed $P(\rho>\eta)$, however strong
+      the target: 0.95 at $K=24$ but only 0.13 at $K=18$. Fig.~\ref{fig:a_pd} shows this at $K=24$: Kelly is best,
+      then the AMF, while Rao flattens out. At $K=48$ the three curves almost coincide.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{a_pd_exact_vs_mc.png}
+\caption{$P_D$ vs SNR at $P_{FA}=10^{-3}$, no loading. Lines: exact theory; circles: simulation; dotted: MF with known
+$\mathbf R$. At $K=24$ the tests differ and Rao saturates; at $K=48$ they nearly coincide (Workload A).}
+\label{fig:a_pd}
+\end{figure}
