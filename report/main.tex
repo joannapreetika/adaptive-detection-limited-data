@@ -16,6 +16,10 @@
 \usepackage{booktabs}
 \usepackage{url}
 \graphicspath{{figures/}}
+% allow up to two full-width figures at the top of a page, so they stay near their sections
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.75}
 
 % visible placeholder for parts still to be written (remove before submission)
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}

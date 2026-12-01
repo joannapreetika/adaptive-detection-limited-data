@@ -19,10 +19,11 @@ The work was split into four parts, all sharing one simulator and one scenario:
 \begin{itemize}
 \item \textbf{A, validation:} check the simulator against exact theory and show which detectors keep a
       constant false-alarm rate (CFAR).
-\item \textbf{B, finite training data:} \todo{Workload B: one line.}
+\item \textbf{B, finite training data:} how much the three tests lose and how they rank as $K$ shrinks, without loading.
 \item \textbf{C, diagonal loading:} how much loading to use, how many snapshots it saves, how it changes the gap
       between the tests, and what it costs in false alarms.
-\item \textbf{D, robustness:} \todo{Workload D: one line.}
+\item \textbf{D, robustness:} target slightly off the look direction, target echoes in the training data, and
+      shrinkage as an alternative to loading.
 \end{itemize}
 Section~\ref{sec:background} reviews the detectors and loading, Sections~\ref{sec:method}--\ref{sec:setup}
 describe the method and experiments, Section~\ref{sec:results} gives the results, and

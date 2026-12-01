@@ -2,11 +2,13 @@
 
 % ---- shared ----
 \subsection{Shared simulator}
-All workloads use the same five MATLAB functions (folder \texttt{shared-functions/} in the repository):
-\texttt{steer} (steering vector), \texttt{make\_cov} (noise plus jammers covariance), \texttt{gen\_data}
-(complex Gaussian test and training snapshots), \texttt{detect} (the three statistics) and \texttt{calib}
-(Monte Carlo threshold). One linear solve gives all three statistics, so the three tests are always compared on
-the same random data. Loading is passed to \texttt{detect} and \texttt{calib} as a change of $\mathbf S$; it must be
+The simulator consists of five functions: \texttt{steer} (steering vector), \texttt{make\_cov} (noise plus jammers
+covariance), \texttt{gen\_data} (complex Gaussian test and training snapshots), \texttt{detect} (the three statistics)
+and \texttt{calib} (Monte Carlo threshold). Workloads B, C and D use the MATLAB versions in \texttt{shared-functions/};
+Workload A wrote an independent implementation of the same functions (Python, with a MATLAB mirror) to check against
+exact theory. Results of the shared MATLAB code agree with the same exact values (e.g.\ the RMB loss and the unloaded
+Kelly thresholds), so both implementations are validated. One linear solve gives all three statistics, so the three
+tests are always compared on the same random data. Loading is passed to \texttt{detect} and \texttt{calib} as a change of $\mathbf S$; it must be
 given on the same scale as $\mathbf S$, i.e.\ $\mathbf S+K\lambda\mathbf I$.
 
 \subsection{Thresholds and performance measures}
@@ -33,7 +35,11 @@ Each simulator output is compared with these exact values and with the MF and RM
 within its Monte Carlo standard deviation $\sqrt{P(1-P)/M}$ for $M$ trials.
 
 % ---- Workload B ----
-\todo{Workload B: method (grid of $K$ and SNR, how $K_{\min}$ and the SNR gap are found, paired differences).}
+\subsection{Finite-$K$ comparison (Workload B)}
+Without loading, $P_D$ of all three tests is measured on a grid of $K$ (18 to 96) and SNR (0 to 36~dB), reusing the same
+noise and training data at every SNR. From these curves we read the SNR needed for $P_D=0.9$ (its gap to the MF) and the
+smallest $K$ that reaches $P_D=0.9$ at a fixed SNR. Rankings are tested with paired differences: each test is scored
+on the same trials, and a difference counts only if it exceeds two standard errors.
 
 % ---- Workload C ----
 \subsection{Diagonal loading study (Workload C)}
@@ -45,4 +51,11 @@ data: $\lambda=\text{LNR}\cdot\hat\sigma^2$, where $\hat\sigma^2$ is the median 
 a simple estimate of the noise power that scales with it.
 
 % ---- Workload D ----
-\todo{Workload D: method (steering mismatch, contaminated training, Ledoit--Wolf and fixed shrinkage).}
+\subsection{Robustness tests (Workload D)}
+Two scenarios are used: the shared one (S1) and S1 plus a jammer inside the main beam at $4^\circ$ (S2).
+\emph{Steering mismatch}: the target arrives $0$--$7^\circ$ off the look direction while the detectors keep the
+broadside steering vector. \emph{Contaminated training}: one or two training cells contain a target-like echo
+(0, 10 or 20~dB) with the target's steering vector, while thresholds stay those of clean training.
+\emph{Remedies}: light loading (0--10~dB) under contamination, and shrinkage towards $(\mathrm{trace}/N)\mathbf I$,
+either Ledoit--Wolf or a fixed weight, compared with the best diagonal loading. Every loaded or shrunk detector has its
+own threshold.

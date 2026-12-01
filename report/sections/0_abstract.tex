@@ -4,14 +4,16 @@ We compare three adaptive detectors that handle this unknown covariance in diffe
 matched filter (AMF, a Wald test), Kelly's generalized likelihood ratio test (GLRT) and the Rao test.
 All three behave the same with plenty of training data but differ when it is scarce.
 We first check our shared simulator against exact finite-sample theory; every check passes within
-Monte Carlo error. \todo{Workload B: one or two sentences on how the three tests diverge as $K$ shrinks.}
-We then study diagonal loading. Loading the covariance estimate about 12--16~dB above the noise level
+Monte Carlo error. Without loading, short training costs a lot: with 18 snapshots for 16 sensors the tests need
+about 15~dB more signal than the ideal detector, Kelly's test is best, and the Rao test cannot reach a 90\% detection
+rate at all. We then study diagonal loading. Loading the covariance estimate about 12--16~dB above the noise level
 cuts the training needed from about $2N$ snapshots ($N$ sensors) to about $2J$ ($J$ jammers), and it
 almost removes the difference between the three tests (from 7.9~dB to 0.2~dB at 24 snapshots).
 The price is that the false-alarm rate is no longer fixed: a 3~dB error in the assumed noise power changes
 it by up to 30 times. Tying the loading to an estimate of the noise power removes this problem.
-\todo{Workload D: one or two sentences on robustness (mismatch, contaminated training, shrinkage).}
-Code: \repo.
+Finally, the AMF is the most tolerant of a target slightly off the look direction and Rao the most selective,
+one strong target echo in the training data costs about 6~dB for every test, and tuned diagonal loading beats automatic
+(Ledoit--Wolf) shrinkage. Code: \repo.
 \end{abstract}
 
 \begin{IEEEkeywords}

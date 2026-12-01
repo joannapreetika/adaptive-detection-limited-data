@@ -1,6 +1,6 @@
 # Project report (IEEE conference format)
 
-Combined report for all four workloads. Workloads A and C are written; B and D have red `[TODO: ...]` placeholders.
+Combined report for all four workloads; A, B, C and D are all written. Each owner should read their own sections and correct anything that misrepresents their work.
 
 ## Structure
 
@@ -12,22 +12,22 @@ report/
 └── sections/
     ├── 0_abstract.tex        shared
     ├── 1_introduction.tex    shared
-    ├── 2_background.tex      shared + Workload C (diagonal loading) + slot for B/D related work
+    ├── 2_background.tex      shared + Workload C (diagonal loading) + B/D (robustness)
     ├── 3_methodology.tex     shared + one subsection per workload
     ├── 4_setup.tex           scenario table (shared) + experiments table (one block per workload)
     ├── 5_results.tex         only \input's the four files below
     ├── 5a_validation.tex     Workload A
-    ├── 5b_finite_k.tex       Workload B  (TODO)
+    ├── 5b_finite_k.tex       Workload B
     ├── 5c_loading.tex        Workload C
-    ├── 5d_robustness.tex     Workload D  (TODO)
+    ├── 5d_robustness.tex     Workload D
     ├── 6_discussion.tex      one paragraph block per workload, marked with % ---- Workload X ----
     ├── 7_conclusion.tex      one bullet per workload
-    └── appendix.tex          one appendix section per workload (optional, not counted in the 8 pages)
+    └── appendix.tex          derivations and tables for A and C (optional, not counted in the 8 pages)
 ```
 
-## Adding your part
+## Editing your part
 
-1. Search for `TODO` and your workload letter; replace each `\todo{...}` with your text. Results go in your own `5x_*.tex` file.
+1. Your results are in your own `5x_*.tex` file; your parts of the shared sections are marked `% ---- Workload X ----`. The `\todo{...}` macro (red text) is still available for notes to each other; remove all of them before submission.
 2. Put figures in `figures/` with your prefix (e.g. `b_pd_vs_snr.png`) and include them with `\includegraphics{b_pd_vs_snr.png}`.
    - Use **light-background** figures (white background) so they print well; export at 300 dpi.
    - Multi-panel figures: use `figure*` (full page width).
@@ -37,7 +37,7 @@ report/
 ## Rules from the brief
 
 - IEEE conference template, A4, font ≥ 10 pt, margins ≥ 0.5 in: `\documentclass[conference,a4paper]{IEEEtran}` gives this. **Do not edit `IEEEtran.cls`.**
-- **Max 8 pages**, excluding references and the appendix. With A and C written, the body is ~5.7 pages, so **B and D have ~1 page each** (text + one figure or table). Move derivations and extra tables to the appendix.
+- **Max 8 pages**, excluding references and the appendix. The body now ends on page 8 (references start in its second column), so there is **almost no spare space**: anything added must replace something or go to the appendix.
 - Simple English, explain what each result shows; keep all results, no unnecessary formulas or plots.
 - Repository link is in the abstract and introduction (`\repo` macro in `main.tex`).
 
@@ -50,5 +50,8 @@ report/
 ## Notes
 
 - `figures/c_*.png` are light-theme exports of `workload-c/c2_pd_vs_loading.m` and `c5_k_vs_j.m` (same seeds, same numbers as `workload-c/results/`).
-- `figures/a_pd_exact_vs_mc.png` is `Workload_A/results/figures/A5_pd.png`, which has a **dark** background; replace it with a light version.
+- `figures/a_pd_exact_vs_mc.png` is a light-background rerun of experiment A5 (`Workload_A/code/python/run_workload_A.py A5`, same seed 505, same numbers) with a light copy of `plotstyle.py`; the repo's own `A5_pd.png` stays dark.
+- `figures/b_pd_vs_snr.png` was re-plotted (light theme) from `workload-b/results/task1_finiteK.mat`, with no new simulation.
+- `figures/d_steering_mismatch.png` is a light-theme export of `workload-d/d1_steering_mismatch.m` (same seeds, same numbers).
+- `main.tex` allows two full-width figures per page (`dbltopnumber`) so they stay near their sections; this does not touch `IEEEtran.cls`.
 - Workload C quotes Workload B's unloaded "SNR for P_D = 0.9" (Table V); keep them consistent if B's numbers change.

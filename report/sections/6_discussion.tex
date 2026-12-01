@@ -12,7 +12,10 @@ to 1 and they agree.
 loading the tests are exactly CFAR, so differences of a fraction of a dB are real effects, not artefacts.
 
 % ---- Workload B ----
-\todo{Workload B: inferences on the finite-$K$ divergence (ranking vs $K$, when Rao fails, how the gap relates to $E[\beta]$).}
+\textbf{Without loading, the rule ``$2N$ snapshots'' is optimistic for detection.} RMB's $2N$ keeps the
+\emph{average} SINR loss at 3~dB, but reliable detection needs more (about 6~dB of extra SNR at $K=24$ even for the
+best test), because the threshold must also cover the random spread of the statistic. The tests are ranked
+Kelly $\ge$ AMF $\gg$ Rao when high $P_D$ is needed; Rao fails outright for $K$ just above $N$ because of its ceiling.
 
 % ---- Workload C ----
 \textbf{Loading changes the size of the problem from $N$ to $J$.} Without loading every one of the $N$ directions
@@ -37,7 +40,13 @@ Tying the loading level to a noise estimate taken from the same training data ke
 an almost constant false-alarm rate.
 
 % ---- Workload D ----
-\todo{Workload D: inferences on robustness (which test to use under mismatch; outliers; shrinkage vs loading).}
+\textbf{Which test to use depends on the job.} If targets may be slightly off the look direction and should still be
+reported, the tolerant AMF is the safest; if off-direction signals (e.g.\ sidelobe returns) should be rejected, the
+selective Rao test is; Kelly is the compromise and the best detector overall. Target echoes in the training data hurt
+all three equally, so they must be prevented (guard cells, outlier screening) rather than handled by the choice of test;
+light loading repairs weak contamination. Automatic shrinkage towards $(\mathrm{trace}/N)\mathbf I$ is unsuitable when
+jammers are strong, because the trace is dominated by the jammers; loading set relative to the \emph{noise} level is the
+better choice, which is also why Workload C estimates the noise from the small eigenvalues.
 
 % ---- consistency across workloads ----
 \textbf{Consistency.} The workloads agree where they overlap: Workload B's unloaded SNR values match an independent

@@ -1,7 +1,58 @@
 % =====================  Workload B: finite-K divergence  =====================
 \subsection{How the tests diverge with limited training data (Workload B)}
-\todo{Workload B (Kavya): results from \texttt{workload-b/} (B1--B5). Suggested content, about 1.5 columns:
-$P_D$ vs SNR for $K=18\ldots96$ and the SNR gap to the MF; $K_{\min}$ for $P_D=0.9$; ranking of the tests vs $K$ with
-paired differences; why the gap tracks $E[\beta]=N/(K-N)$. Note: Workload C quotes B's unloaded SNR for $P_D=0.9$
-(e.g.\ $K=24$: AMF 17.44, Kelly 17.04, Rao 24.94~dB). Avoid repeating the loss-factor explanation already in
-Section~\ref{sec:background}; the $(\rho,t_A)$ decision-region figure (B5) fits well here.}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{b_pd_vs_snr.png}
+\caption{No loading. $P_D$ vs SNR at $P_{FA}=10^{-3}$ for $K=18$, 24, 48 (dotted: MF with known $\mathbf R$), and the SNR gap
+to the MF at $P_D=0.9$ vs $K$ with the RMB mean SINR loss (dashed). Rao saturates at small $K$ (Workload B).}
+\label{fig:b_pd}
+\end{figure*}
+Fig.~\ref{fig:b_pd} shows $P_D$ against SNR without loading, and Table~\ref{tab:b_gap} the extra SNR each test
+needs, compared with the MF, to reach $P_D=0.9$.
+
+\textbf{Short training costs a lot of SNR.} With $K=18$ snapshots (just above $N=16$) the AMF and Kelly need
+about 15~dB more SNR than the MF; at $K=24$ about 6.5~dB, at $K=48$ about 2~dB, and at $K=96$ only 1~dB.
+This detection loss is always larger than the average SINR loss predicted by RMB (e.g.\ 6.3 vs 4.0~dB for Kelly
+at $K=24$), because with few snapshots the statistic is also noisier, so the threshold has to be higher. The extra
+cost disappears as $K$ grows.
+
+\textbf{The tests differ most at small $K$, and the gap shrinks steadily as $K$ grows.} Kelly needs the least
+SNR at every $K$. The AMF is close behind (within 0.6~dB at every $K$). The Rao test is far worse: it \emph{never}
+reaches $P_D=0.9$ for $K\le22$, and at $K=24$ it needs 14.2~dB more than the MF, against 6.3~dB for Kelly.
+This is the ceiling found in Workload A: Rao's statistic is always smaller than the loss factor $\rho$, so when
+$\rho$ is small Rao cannot cross its threshold however strong the target is (Fig.~\ref{fig:b_pd}, $K=18$: Rao stops
+near $P_D=0.13$). By $K=96$ all three are within 0.03~dB of each other.
+
+\textbf{The ranking depends on the operating point.} At a fixed SNR of 13~dB, where $P_D$ is still moderate,
+paired comparisons on the same data (with two standard errors of about 0.003) show Kelly ahead of the AMF for
+$K\le40$ (by up to 0.12 in $P_D$) and Rao ahead of the AMF for $K\le24$, but behind it for $K\ge28$ (by up to
+0.06). So Rao is competitive only at low $P_D$ and small $K$; for reliable detection Kelly is best.
+
+\textbf{Training needed.} For $P_D=0.9$ at 13~dB (2.2~dB above the MF), the AMF, Kelly and Rao need $K=47$, 46
+and 52 snapshots; at 14~dB, 36, 36 and 40; at 12~dB, 81, 80 and 85, i.e.\ about $2N$ to $5N$.
+
+\textbf{What drives the gap.} All three tests agree when $\beta=\mathbf x^H\mathbf S^{-1}\mathbf x$ is small (it is
+the term that separates them, through $\rho$). Its noise-only mean matched the theory $N/(K-N)$ at every $K$
+(e.g.\ 2.00 at $K=24$, 0.50 at $K=48$), and the SNR gaps between the tests fall in step with it.
+
+\begin{table}[t]
+\centering
+\caption{Extra SNR (dB) over the MF needed for $P_D=0.9$, no loading, as AMF/Kelly/Rao, and the mean SINR loss from RMB (Workload B)}
+\label{tab:b_gap}
+\footnotesize
+\begin{tabular}{@{}rccc@{}}
+\toprule
+$K$ & $E[\beta]=N/(K-N)$ & AMF/Kelly/Rao & RMB loss\\
+\midrule
+18 & 8.00 & 15.1/14.5/never & 6.8\\
+20 & 4.00 & 10.4/9.9/never & 5.4\\
+24 & 2.00 & 6.7/6.3/14.2 & 4.0\\
+28 & 1.33 & 4.9/4.7/7.0 & 3.2\\
+32 & 1.00 & 4.0/3.8/5.0 & 2.6\\
+48 & 0.50 & 2.1/2.1/2.4 & 1.6\\
+96 & 0.20 & 1.0/1.0/1.0 & 0.7\\
+\bottomrule
+\end{tabular}
+\end{table}
+

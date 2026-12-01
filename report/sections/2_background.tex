@@ -46,5 +46,9 @@ noise eigenvalues, which are badly estimated from few snapshots, are lifted and 
 jammer directions have to be learned, and about $2J$ snapshots are enough for $J$ jammers \cite{hudson1981}.
 Loading also makes the estimate invertible for $K<N$. Its known drawback is that the detectors are no longer CFAR.
 
-% ---- Workload B / D: add related work here if needed ----
-\todo{Workload B / D: related work on the finite-$K$ comparison and on robustness (mismatch, outliers, shrinkage), if needed.}
+% ---- Workloads B / D ----
+\subsection{Robustness}
+In practice the target may arrive slightly off the assumed direction, and target echoes may leak into the training
+cells. A detector that still reports a slightly mismatched target is \emph{tolerant}; one that rejects it is
+\emph{selective}. Shrinkage estimators, such as Ledoit--Wolf, blend $\mathbf S/K$ with a scaled identity using a weight
+chosen from the data, and are a data-driven alternative to fixed loading.

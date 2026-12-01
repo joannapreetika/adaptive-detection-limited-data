@@ -1,6 +1,57 @@
 % =====================  Workload D: robustness  =====================
 \subsection{Robustness (Workload D)}
-\todo{Workload D (Sricharan): results from \texttt{workload-d/} (see \texttt{workload-d/takeaways.md}), about 1.5 columns:
-steering mismatch (D1), contaminated training (D2), light loading under contamination (D3), shrinkage vs loading (D4).
-D4's best fixed loading (14--16~dB at $K=8$, $P_D$ 0.423 / 0.623 / 0.547) agrees with Workload C; Ledoit--Wolf over-loads
-because it shrinks towards trace$/N$, which the jammers dominate (the same reason C does not use trace$/N$ for the noise estimate).}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{d_steering_mismatch.png}
+\caption{$P_D$ vs steering mismatch at 16~dB SNR for $K=24$, 32, 48. Top: against the angle offset; bottom: against the
+signal power that still matches the look direction ($\cos^2$). Solid: shared scenario (S1); dashed: extra jammer in the
+main beam at $4^\circ$ (S2). The AMF is the most tolerant and Rao the most selective (Workload D).}
+\label{fig:d_mis}
+\end{figure*}
+Real systems break the ideal assumptions in three common ways, tested here in the shared scenario (S1) and in a harder
+one with an extra jammer inside the main beam at $4^\circ$ (S2).
+
+\textbf{Steering mismatch} (Fig.~\ref{fig:d_mis}). If the target arrives slightly away from the look direction, a
+\emph{tolerant} detector still reports it, while a \emph{selective} one rejects it. At $K=32$ and 16~dB SNR, $P_D$
+falls below 0.5 at an offset of $4.2^\circ$ for the AMF, $3.2^\circ$ for Kelly and $2.0^\circ$ for Rao; at $2^\circ$ the
+$P_D$ is 0.92, 0.85 and 0.52. So \textbf{the AMF is the most tolerant, Rao the most selective, Kelly in between}, at every
+$K$; more training widens all three (at $K=48$: $4.9^\circ$, $4.0^\circ$, $3.1^\circ$). With the main-beam jammer (S2) the
+jammer null dominates: all three fail at about $3.7^\circ$ and are blind at $4^\circ$, while away from it they differ less.
+
+\textbf{Contaminated training.} If target-like echoes leak into one or two training cells, the covariance estimate
+learns to cancel the target itself. At $K=32$ one strong outlier (20~dB) raises the SNR needed for $P_D=0.9$ by about
+5.8~dB for all three tests, and two outliers by about 8.2~dB (Rao never reaches 0.9). The false-alarm rate drops
+well below nominal (0.01--0.12$\times10^{-3}$), so the detector becomes too cautious. Weak outliers (0~dB) cost at most
+0.3~dB, and more training dilutes strong ones (4.3~dB at $K=48$). \textbf{No test is more robust than the others here.}
+
+\textbf{Light loading as a remedy} (Table~\ref{tab:d_rob}). At 10.8~dB SNR and $K=32$, 10~dB of loading recovers almost
+all of the loss from a 10~dB outlier ($P_D$ from about 0.2 to 0.84, close to the clean 0.85), with $P_{FA}$ still near
+nominal. Against 20~dB outliers it recovers only part of the loss, and $P_{FA}$ then rises above nominal (up to
+5.9$\times10^{-3}$ in S2); Rao's false alarms grow the least.
+
+\textbf{Shrinkage vs loading.} Ledoit--Wolf shrinkage, which chooses its own weight from the data, performs badly: its
+$P_D$ is 0.2--0.8 below the best tuned method and $\le0.004$ in S2. It shrinks towards $(\mathrm{trace}/N)\mathbf I$, and
+with 35~dB jammers $\mathrm{trace}/N$ is about $10^4$, so even a small weight means 30~dB or more of loading, which fills
+in the jammer nulls. A small fixed weight ($\rho_s=5\times10^{-4}$--$5\times10^{-3}$, equivalent to 8--17~dB of loading)
+works and comes within 0.035 of the best loading for $K\ge24$. \textbf{Tuned diagonal loading is the most reliable
+fix}, and it agrees with Workload C: best at 14--16~dB for $K=8$, where it gives $P_D$ 0.42/0.62/0.55 while plain $\mathbf S$
+cannot be inverted.
+
+\begin{table}[t]
+\centering
+\caption{$P_D$ at 10.8~dB, AMF/Kelly/Rao, $K=32$, S1, with outliers in the training data (Workload D)}
+\label{tab:d_rob}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Training data & No loading & 10~dB loading ($P_{FA}/10^{-3}$)\\
+\midrule
+clean & -- & 0.85/0.86/0.84\\
+one 10~dB outlier & 0.18/0.22/0.20 & 0.84/0.84/0.83 (1.1/1.0/0.9)\\
+one 20~dB outlier & -- & 0.71/0.71/0.70 (2.1/1.8/1.3)\\
+two 20~dB outliers & -- & 0.58/0.59/0.58 (3.3/2.4/1.6)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
